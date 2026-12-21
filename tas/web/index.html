@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twitch Archive Search</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Twitch Archive Search</h1>
+  <label class="channel-pick">Channel
+    <select id="channel"></select>
+  </label>
+  <nav>
+    <button data-tab="chat" class="active">Chat</button>
+    <button data-tab="clips">Clips</button>
+    <button data-tab="download">Download</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+</header>
+
+<div id="toast" hidden></div>
+
+<main>
+<!-- CHAT -->
+<section id="tab-chat" class="tab">
+  <p id="chat-coverage" class="hint"></p>
+  <form id="chat-form" class="search">
+    <div class="row">
+      <label class="grow">Words in the message
+        <input name="text" placeholder="for example: library of ruina" autocomplete="off">
+      </label>
+      <label>Username <span class="opt">(optional)</span>
+        <input name="user" placeholder="for example: forsen" autocomplete="off">
+      </label>
+    </div>
+    <div class="row">
+      <label>From <input type="date" name="date_from"></label>
+      <label>To <input type="date" name="date_to"></label>
+      <label>Order
+        <select name="order"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+      </label>
+      <label class="check"><input type="checkbox" name="whole_word"> Whole words only</label>
+    </div>
+    <details class="advanced">
+      <summary>Advanced</summary>
+      <label class="check"><input type="checkbox" name="regex"> Treat the words as a pattern (regular expression)</label>
+    </details>
+    <div class="row buttons">
+      <button type="submit" class="primary">Search chat</button>
+      <button type="button" id="chat-stop" hidden>Stop</button>
+      <button type="button" id="chat-online" title="Searches one user's messages on logs.ivr.fi, no download needed">Search this user on logs.ivr.fi instead</button>
+    </div>
+  </form>
+  <div id="chat-status" class="status"></div>
+  <ol id="chat-results" class="results"></ol>
+  <button id="chat-more" hidden>Show more</button>
+</section>
+
+<!-- CLIPS -->
+<section id="tab-clips" class="tab" hidden>
+  <p id="clips-coverage" class="hint"></p>
+  <form id="clips-form" class="search">
+    <div class="row">
+      <label class="grow">Words in the clip title
+        <input name="text" placeholder='for example: "library of ruina"' autocomplete="off">
+      </label>
+      <label>Clipped by <span class="opt">(optional)</span>
+        <input name="creator" placeholder="username" autocomplete="off">
+      </label>
+    </div>
+    <div class="row">
+      <label>From <input type="date" name="date_from"></label>
+      <label>To <input type="date" name="date_to"></label>
+      <label>Sort
+        <select name="sort">
+          <option value="best">Best match</option><option value="views">Most viewed</option>
+          <option value="newest">Newest</option><option value="oldest">Oldest</option>
+        </select>
+      </label>
+    </div>
+    <div class="row buttons"><button type="submit" class="primary">Search clips</button></div>
+  </form>
+  <div id="clips-status" class="status"></div>
+  <div id="clips-results" class="clips"></div>
+  <button id="clips-more" hidden>Show more</button>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="tab-download" class="tab" hidden>
+  <p class="hint">Downloads run in the background. You can pause, close the app, and press Start again later: it carries on where it stopped.</p>
+  <div class="cards">
+    <div class="card" id="card-chat">
+      <h2>Chat logs</h2>
+      <p class="sub">From logs.ivr.fi. Needs no keys. The first download of a big channel takes many hours.</p>
+      <div class="facts"></div>
+      <div class="progress"><div class="bar"></div></div>
+      <p class="job-msg"></p>
+      <div class="buttons"></div>
+      <ul class="errors"></ul>
+    </div>
+    <div class="card" id="card-clips">
+      <h2>Clips and VODs</h2>
+      <p class="sub">From Twitch. Needs your Twitch app keys (see Settings). Clips deleted from Twitch can't be found.</p>
+      <div class="facts"></div>
+      <div class="progress"><div class="bar"></div></div>
+      <p class="job-msg"></p>
+      <div class="buttons"></div>
+      <ul class="errors"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="tab" hidden>
+  <form id="settings-form">
+    <h2>Channels</h2>
+    <p class="hint">The Twitch channels you want to search. Type a name or paste a twitch.tv link.</p>
+    <ul id="channel-list" class="chips"></ul>
+    <div class="row"><input id="new-channel" placeholder="channel name"><button type="button" id="add-channel">Add</button></div>
+
+    <h2>Twitch app keys <span class="opt">(only needed for clips)</span></h2>
+    <ol class="steps">
+      <li>Go to <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a> and log in with any Twitch account.
+        Twitch asks you to turn on two-factor authentication first if it isn't on yet.</li>
+      <li>Click <b>Register Your Application</b>.</li>
+      <li>Name: anything, for example <i>my archive search</i>. Twitch needs the name to be unique, so add a few numbers if it's taken.</li>
+      <li>OAuth Redirect URLs: type <code>http://localhost</code> and click <b>Add</b>.</li>
+      <li>Category: <b>Other</b>. Client Type: <b>Confidential</b>. Then click <b>Create</b>.</li>
+      <li>Click <b>Manage</b> next to your new app. Copy the <b>Client ID</b> into the first box below.</li>
+      <li>Click <b>New Secret</b>, then copy the secret into the second box below. Twitch shows it only once.</li>
+      <li>Click <b>Save settings</b>. Keep these keys private, like a password.</li>
+    </ol>
+    <div class="row">
+      <label class="grow">Client ID <input name="twitch_client_id" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="row">
+      <label class="grow">Client Secret <input name="twitch_client_secret" type="password" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p id="secret-note" class="hint"></p>
+
+    <h2>Chat download</h2>
+    <div class="row">
+      <label>Only download chat from this day on <span class="opt">(leave empty for everything)</span>
+        <input type="date" name="chat_start_date">
+      </label>
+      <label>Days downloading at once
+        <select name="download_workers"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </label>
+    </div>
+    <p class="hint">logs.ivr.fi is a free service run by volunteers, so please keep this at 3 or below.</p>
+
+    <div class="row buttons"><button type="submit" class="primary">Save settings</button></div>
+
+    <h2>Your data</h2>
+    <p class="hint">Everything is saved on this computer in <code id="data-dir"></code></p>
+    <div class="row buttons">
+      <button type="button" id="open-folder">Open folder</button>
+      <button type="button" id="quit" class="danger">Quit the app</button>
+    </div>
+    <p class="hint version"></p>
+  </form>
+</section>
+</main>
+
+<dialog id="context">
+  <div class="dialog-head"><h2 id="context-title"></h2><button id="context-close" aria-label="Close">Close</button></div>
+  <ol id="context-lines" class="results compact"></ol>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
