@@ -7,6 +7,8 @@ Find old Twitch clips and chat messages for any channel, with their dates.
 
 It runs on your own computer and opens in your web browser. Nothing is uploaded anywhere.
 
+**New here? Read the [step-by-step guide](GUIDE.md).**
+
 ## Download and open
 
 Get the latest version from [Releases](../../releases):
