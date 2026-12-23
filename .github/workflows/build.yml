@@ -43,6 +43,13 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt pyinstaller
       - run: pyinstaller --noconfirm packaging/TwitchArchiveSearch.spec
+      - name: Check that the built app starts
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then exe=dist/TwitchArchiveSearch/TwitchArchiveSearch.exe
+          elif [ "$RUNNER_OS" = "macOS" ]; then exe="dist/Twitch Archive Search.app/Contents/MacOS/TwitchArchiveSearch"
+          else exe=dist/TwitchArchiveSearch/TwitchArchiveSearch; fi
+          python packaging/smoke_test.py "$exe"
       - name: Package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
