@@ -75,7 +75,7 @@ pip install -r requirements.txt
 python -m tas
 ```
 
-Run the tests with `python -m unittest discover -s tests`. Build the app yourself with `pip install pyinstaller` and `pyinstaller packaging/TwitchArchiveSearch.spec`. GitHub Actions builds Windows, Mac and Linux versions and attaches them to a release when a `v*` tag is pushed.
+Run the tests with `python -m unittest discover -s tests`. Build the app yourself with `pip install pyinstaller` and `pyinstaller packaging/TwitchArchiveSearch.spec`. GitHub Actions builds the Windows, Mac and Linux versions on every push; download them from the run's **Artifacts**. To make a release with the apps attached, open **Releases > Draft a new release** on GitHub, type a new tag such as `v0.1.0`, and press **Publish release**. The apps are added to it about 10 minutes later.
 
 ## Credits
 
