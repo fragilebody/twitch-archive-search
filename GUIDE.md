@@ -12,7 +12,7 @@ Everything runs on your own computer. You don't need to know anything about code
 
 ## 1. Get the app
 
-Get the file for your computer from the person who sent you this guide, or from the **Releases** page of the project on GitHub:
+Go to the project's Releases page, <https://github.com/fragilebody/twitch-archive-search/releases>, open the newest release, and under **Assets** click the file for your computer:
 
 | Your computer | File to get |
 |---|---|
@@ -79,7 +79,7 @@ Clips come from Twitch itself, and Twitch asks for free "app keys" first. It tak
 3. **Name:** type anything, like `my archive search 123`. It has to be a name nobody else used, so add some numbers if it's taken.
 4. **OAuth Redirect URLs:** type `http://localhost` and click **Add**.
 5. **Category:** choose **Other**. **Client Type:** choose **Confidential**.
-6. Tick the box to prove you're not a robot if Twitch shows one, then click **Create**.
+6. Click **Create**.
 7. Click **Manage** next to your new app.
 8. Copy the **Client ID** and paste it into the **Client ID** box on the app's Settings tab.
 9. Click **New Secret**, copy the secret, and paste it into the **Client Secret** box. Twitch shows the secret only once, so paste it right away.
@@ -116,7 +116,7 @@ Handy options:
 
 A search over all of forsen's chat takes about a minute. It shows up to 5,000 results. If you hit that limit, add more words or pick dates.
 
-Times are shown in **UTC**. For Vancouver time, take away 8 hours in winter and 7 hours in summer.
+Times are shown in **UTC**, which is the same as London time in winter. US Eastern time is 5 hours behind UTC in winter and 4 in summer.
 
 ## 8. Search the clips
 
