@@ -2,6 +2,7 @@
 over years of chat uses every CPU core."""
 from __future__ import annotations
 
+import multiprocessing
 import os
 import re
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -189,13 +190,24 @@ _POOL: ProcessPoolExecutor | None = None
 def _pool() -> ProcessPoolExecutor:
     global _POOL
     if _POOL is None:
-        _POOL = ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2)))
+        # "spawn" on every system: forking a process that runs web server threads can hang
+        _POOL = ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2)),
+                                    mp_context=multiprocessing.get_context("spawn"))
     return _POOL
 
 
 def shutdown():
-    if _POOL is not None:
-        _POOL.shutdown(cancel_futures=True)
+    """Stop the worker processes without waiting long, so quitting never hangs."""
+    global _POOL
+    if _POOL is None:
+        return
+    procs = list(getattr(_POOL, "_processes", {}).values())
+    _POOL.shutdown(wait=False, cancel_futures=True)
+    for p in procs:
+        p.join(timeout=3)
+        if p.is_alive():
+            p.terminate()
+    _POOL = None
 
 
 def run(job: Job, channel_dir: Path, q: Query) -> None:
